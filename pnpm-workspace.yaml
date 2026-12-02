@@ -44,6 +44,8 @@ allowBuilds:
   # Ships prebuilds for every platform (incl. linuxmusl-x64 for the Alpine
   # images); building from source would need Python, which those images lack.
   better-sqlite3: false
+  # Next.js uses Sharp's platform-specific prebuilt packages.
+  sharp: false
   cypress: true
   esbuild: true
   unrs-resolver: true
