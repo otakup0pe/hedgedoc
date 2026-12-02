@@ -3,8 +3,9 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
 
 # BASE
-FROM docker.io/node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf AS base
-RUN apk add --no-cache tini
+FROM docker.io/node:24.23.0-alpine3.24@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS base
+RUN apk add --no-cache --upgrade tini \
+    'libcrypto3>=3.5.8-r0' 'libssl3>=3.5.8-r0' 'zlib>=1.4-r0'
 ENTRYPOINT ["tini", "--"]
 
 # Corepack picks the pnpm version from devEngines.packageManager in package.json.
