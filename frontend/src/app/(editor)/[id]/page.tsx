@@ -9,21 +9,22 @@ import { baseUrlFromEnvExtractor } from '../../../utils/base-url-from-env-extrac
 import { notFound } from 'next/navigation'
 
 interface PageProps {
-  params: { id: string | undefined }
+  params: Promise<{ id: string | undefined }>
 }
 
 /**
  * Redirects the user to the editor if the link is a root level direct link to a version 1 note.
  */
 const DirectLinkFallback = async ({ params }: PageProps) => {
+  const { id } = await params
   const baseUrl = baseUrlFromEnvExtractor.extractBaseUrls().editor
 
-  if (params.id === undefined) {
+  if (id === undefined) {
     notFound()
   }
 
   try {
-    const noteData = await getNote(params.id, baseUrl)
+    const noteData = await getNote(id, baseUrl)
     if (noteData.metadata.version !== 1) {
       notFound()
     }
@@ -31,7 +32,7 @@ const DirectLinkFallback = async ({ params }: PageProps) => {
     notFound()
   }
 
-  redirect(`/n/${params.id}`)
+  redirect(`/n/${id}`)
 }
 
 export default DirectLinkFallback

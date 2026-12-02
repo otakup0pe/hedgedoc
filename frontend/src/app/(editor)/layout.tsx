@@ -8,13 +8,14 @@ import { ApplicationLoader } from '../../components/application-loader/applicati
 import { BaseUrlContextProvider } from '../../components/common/base-url/base-url-context-provider'
 import { FrontendConfigContextProvider } from '../../components/common/frontend-config-context/frontend-config-context-provider'
 import { DarkMode } from '../../components/layout/dark-mode/dark-mode'
-import { ExpectedOriginBoundary } from '../../components/layout/expected-origin-boundary'
+import { buildOriginFromHeaders, ExpectedOriginBoundary } from '../../components/layout/expected-origin-boundary'
 import { UiNotificationBoundary } from '../../components/notifications/ui-notification-boundary'
 import { StoreProvider } from '../../redux/store-provider'
 import { baseUrlFromEnvExtractor } from '../../utils/base-url-from-env-extractor'
 import { configureLuxon } from '../../utils/configure-luxon'
 import type { Metadata, Viewport } from 'next'
 import type { PropsWithChildren } from 'react'
+import { headers } from 'next/headers'
 import React from 'react'
 import { getConfig } from '../../api/config'
 import { MotdProvider } from '../../components/motd/motd-context'
@@ -32,13 +33,15 @@ export default async function RootLayout({ children, appBar }: RootLayoutProps) 
   const frontendConfig = await getConfig(baseUrls.editor)
   const motd = await fetchMotd(baseUrls.internalApiUrl ?? baseUrls.editor)
 
+  const currentOrigin = buildOriginFromHeaders(await headers())
+
   return (
     <html lang='en'>
       <head>
         <link color='#b51f08' href='/icons/safari-pinned-tab.svg' rel='mask-icon' />
       </head>
       <body>
-        <ExpectedOriginBoundary expectedOrigin={baseUrls.editor}>
+        <ExpectedOriginBoundary expectedOrigin={baseUrls.editor} currentOrigin={currentOrigin}>
           <BaseUrlContextProvider baseUrls={baseUrls}>
             <MotdProvider motd={motd}>
               <FrontendConfigContextProvider config={frontendConfig}>

@@ -4,23 +4,19 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import type { NoteIdProps } from '../../../../components/common/note-loading-boundary/note-loading-boundary'
 import { NoteLoadingBoundary } from '../../../../components/common/note-loading-boundary/note-loading-boundary'
 import { EditorPageContent } from '../../../../components/editor-page/editor-page-content'
 import { EditorToRendererCommunicatorContextProvider } from '../../../../components/editor-page/render-context/editor-to-renderer-communicator-context-provider'
-import type { NextPage } from 'next'
+import { useParams } from 'next/navigation'
 import React from 'react'
-
-interface PageParams {
-  params: NoteIdProps
-}
 
 /**
  * Renders a page that is used by the user to edit markdown notes. It contains the editor and a renderer.
  */
-const EditorPage: NextPage<PageParams> = ({ params }) => {
+const EditorPage = () => {
+  const { noteId } = useParams<{ noteId: string }>()
   return (
-    <NoteLoadingBoundary noteId={params.noteId}>
+    <NoteLoadingBoundary noteId={noteId}>
       <EditorToRendererCommunicatorContextProvider>
         <EditorPageContent />
       </EditorToRendererCommunicatorContextProvider>
@@ -38,11 +34,12 @@ const EditorPage: NextPage<PageParams> = ({ params }) => {
  <OpengraphHead />
  <LicenseLinkHead />
 
- export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
- if (!params.noteId) {
+ export async function generateMetadata({ params }: { params: Promise<{ noteId: string }> }): Promise<Metadata> {
+ const { noteId } = await params
+ if (!noteId) {
  return {}
  }
- const note = await getNote(params.noteId, getBaseUrls().editor)
+ const note = await getNote(noteId, getBaseUrls().editor)
  return {
  title: `HedgeDoc - ${ note.metadata.title }`
  description: note.metadata.description

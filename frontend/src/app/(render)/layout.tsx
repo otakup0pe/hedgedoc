@@ -7,9 +7,10 @@ import '../../../global-styles/index.scss'
 import { ApplicationLoader } from '../../components/application-loader/application-loader'
 import { BaseUrlContextProvider } from '../../components/common/base-url/base-url-context-provider'
 import { FrontendConfigContextProvider } from '../../components/common/frontend-config-context/frontend-config-context-provider'
-import { ExpectedOriginBoundary } from '../../components/layout/expected-origin-boundary'
+import { buildOriginFromHeaders, ExpectedOriginBoundary } from '../../components/layout/expected-origin-boundary'
 import { StoreProvider } from '../../redux/store-provider'
 import { baseUrlFromEnvExtractor } from '../../utils/base-url-from-env-extractor'
+import { headers } from 'next/headers'
 import React from 'react'
 import { getConfig } from '../../api/config'
 
@@ -17,10 +18,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const baseUrls = baseUrlFromEnvExtractor.extractBaseUrls()
   const frontendConfig = await getConfig(baseUrls.renderer)
 
+  const currentOrigin = buildOriginFromHeaders(await headers())
+
   return (
     <html lang='en'>
       <body>
-        <ExpectedOriginBoundary expectedOrigin={baseUrls.renderer}>
+        <ExpectedOriginBoundary expectedOrigin={baseUrls.renderer} currentOrigin={currentOrigin}>
           <BaseUrlContextProvider baseUrls={baseUrls}>
             <FrontendConfigContextProvider config={frontendConfig}>
               <StoreProvider>

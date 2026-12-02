@@ -3,12 +3,12 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { headers } from 'next/headers'
 import type { PropsWithChildren } from 'react'
 import React from 'react'
 
 export interface ExpectedOriginBoundaryProps extends PropsWithChildren {
   expectedOrigin: string
+  currentOrigin: string | undefined
 }
 
 /**
@@ -16,8 +16,7 @@ export interface ExpectedOriginBoundaryProps extends PropsWithChildren {
  *
  * @return the calculated request origin or {@code undefined} if no host header has been found
  */
-export const buildOriginFromHeaders = (): string | undefined => {
-  const currentHeader = headers()
+export const buildOriginFromHeaders = (currentHeader: Pick<Headers, 'get'>): string | undefined => {
   const host = currentHeader.get('x-forwarded-host') ?? currentHeader.get('host')
   if (host === null) {
     return undefined
@@ -34,9 +33,7 @@ export const buildOriginFromHeaders = (): string | undefined => {
  * @param children the children to show if the origin passes
  * @param expectedOrigin The origin that should match the request's origin
  */
-export const ExpectedOriginBoundary: React.FC<ExpectedOriginBoundaryProps> = ({ children, expectedOrigin }) => {
-  const currentOrigin = buildOriginFromHeaders()
-
+export const ExpectedOriginBoundary: React.FC<ExpectedOriginBoundaryProps> = ({ children, expectedOrigin, currentOrigin }) => {
   if (new URL(expectedOrigin).origin !== currentOrigin) {
     return (
       <span>{`You can't open this page using this URL. For this endpoint "${expectedOrigin}" is expected but got "${currentOrigin}".`}</span>

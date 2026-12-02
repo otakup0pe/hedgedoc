@@ -5,7 +5,6 @@
  */
 import React from 'react'
 import { notFound } from 'next/navigation'
-import type { NextPage } from 'next'
 import { AccountTab } from '../../../../components/preferences-page/account/account-tab'
 import { ApiTab } from '../../../../components/preferences-page/api/api-tab'
 import { ProfileTab } from '../../../../components/preferences-page/profile/profile-tab'
@@ -17,15 +16,16 @@ export interface TabParam {
 }
 
 interface PreferencesTabPageProps {
-  params: TabParam
+  params: Promise<TabParam>
 }
 
 /**
  * Renders the preferences tab selected by the URL.
  * @param params The URL placeholders, including the requested tab.
  */
-const PreferencesTabPage: NextPage<PreferencesTabPageProps> = ({ params }) => {
-  switch (params.tab) {
+const PreferencesTabPage = async ({ params }: PreferencesTabPageProps) => {
+  const { tab } = await params
+  switch (tab) {
     case 'appearance':
       return <AppearanceTab />
     case 'editor':
