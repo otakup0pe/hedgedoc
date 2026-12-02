@@ -16,7 +16,7 @@ import React from 'react'
  * Renders a page that is used by the user to hold a presentation. It contains the renderer for the presentation.
  */
 const SlideShowPage = () => {
-  const { noteId } = useParams<{ noteId: string }>()
+  const noteId = useParams<{ noteId: string }>()?.noteId
   useNoteAndAppTitle()
 
   return (

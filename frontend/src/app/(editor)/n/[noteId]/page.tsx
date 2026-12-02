@@ -14,7 +14,7 @@ import React from 'react'
  * Renders a page that is used by the user to edit markdown notes. It contains the editor and a renderer.
  */
 const EditorPage = () => {
-  const { noteId } = useParams<{ noteId: string }>()
+  const noteId = useParams<{ noteId: string }>()?.noteId
   return (
     <NoteLoadingBoundary noteId={noteId}>
       <EditorToRendererCommunicatorContextProvider>

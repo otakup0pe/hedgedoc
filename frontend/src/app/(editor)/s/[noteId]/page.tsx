@@ -15,7 +15,7 @@ import React from 'react'
  * Renders a page that contains only the rendered document without an editor or realtime updates.
  */
 const DocumentReadOnlyPage = () => {
-  const { noteId } = useParams<{ noteId: string }>()
+  const noteId = useParams<{ noteId: string }>()?.noteId
   useNoteAndAppTitle()
 
   return (
